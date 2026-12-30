@@ -12,6 +12,14 @@
     <div class="acoes"><button type="submit" class="largo">Entrar</button></div>
   </form>
   <p class="small acoes">Não tem conta? <a href="/cadastro">Cadastre-se</a></p>
+  <div class="separado">
+    <h2>Conta para testes</h2>
+    <dl class="dados">
+      <dt>E-mail</dt><dd>teste@marketplace.local</dd>
+      <dt>Senha</dt><dd>Teste@2026</dd>
+    </dl>
+    <p class="small acoes">Tem acesso de administrador. Todos os dados são fictícios.</p>
+  </div>
   <form class="separado" action="/demo/admin" method="post">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <button type="submit" class="btn-sec largo">Entrar como administrador</button>

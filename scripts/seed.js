@@ -37,6 +37,9 @@ const USUARIOS = [
     cpf: gerarCpf('333444555'), tel: '12977776666', papel: 'cliente' },
   { nome: 'Carlos Pereira', email: 'carlos@email.com', senha: 'Cliente@456',
     cpf: gerarCpf('444555666'), tel: '12966665555', papel: 'cliente' },
+  // Conta mostrada na tela de login, para quem quiser testar o sistema.
+  { nome: 'Conta de Teste', email: 'teste@marketplace.local', senha: 'Teste@2026',
+    cpf: gerarCpf('555666777'), tel: '12955554444', papel: 'admin' },
 ];
 
 const PRODUTOS = [

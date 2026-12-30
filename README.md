@@ -77,6 +77,18 @@ npm start
 A loja abre em http://localhost:3000. O `db:reset` apaga o banco e recria os dados
 de exemplo.
 
+Para testar, entre com esta conta, que também aparece na tela de login:
+
+- E-mail: `teste@marketplace.local`
+- Senha: `Teste@2026`
+
+Ela tem acesso de administrador. Se o seu banco foi criado antes de ela existir, rode
+`node scripts/criar-admin.js` para adicioná-la sem apagar os outros dados.
+
+![Tela de login com a conta de teste](docs/telas/login.png)
+
+Há também uma conta para cada tipo de usuário:
+
 | E-mail | Senha | Tipo |
 |---|---|---|
 | maria@email.com | `Cliente@123` | cliente |

@@ -2,7 +2,7 @@
 
 /**
  * Cria (ou atualiza) um usuário ADMIN.
- * Padrão: nelson.alves@ifsp.edu.br (solicitado na avaliação).
+ * Sem argumentos, usa a conta de teste que aparece na tela de login.
  *   node scripts/criar-admin.js
  *   node scripts/criar-admin.js email@dominio.com SenhaForte@1 "Nome Completo"
  *
@@ -21,9 +21,9 @@ function gerarCpfValido() {
 }
 
 async function main() {
-  const email = (process.argv[2] || 'nelson.alves@ifsp.edu.br').toLowerCase();
-  const senha = process.argv[3] || 'IFsp100%';
-  const nome = process.argv[4] || 'Nelson Alves';
+  const email = (process.argv[2] || 'teste@marketplace.local').toLowerCase();
+  const senha = process.argv[3] || 'Teste@2026';
+  const nome = process.argv[4] || 'Conta de Teste';
 
   const hash = await hashPassword(senha);
   const existe = await query('SELECT id FROM usuarios WHERE email = ? LIMIT 1', [email]);
