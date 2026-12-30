@@ -1,19 +1,18 @@
 <%- include('partials/header', { titulo: 'Meus pedidos' }) %>
-<h2>Meus pedidos</h2>
+<h1>Meus pedidos</h1>
 <% if (!pedidos.length) { %>
-  <p>Você ainda não fez pedidos. <a href="/">Ver produtos</a></p>
+  <p>Você ainda não fez nenhum pedido. <a href="/">Ver produtos</a></p>
 <% } else { %>
-  <div class="card">
+  <div class="rolagem">
     <table>
-      <tr><th>#</th><th>Data</th><th>Status</th><th>Entrega</th><th class="right">Total</th><th></th></tr>
+      <tr><th>Pedido</th><th>Data</th><th>Pagamento</th><th>Entrega</th><th class="right">Total</th></tr>
       <% pedidos.forEach(p => { %>
         <tr>
-          <td><%= p.id %></td>
+          <td><a href="/pedidos/<%= p.id %>">nº <%= p.id %></a></td>
           <td><%= new Date(p.criado_em).toLocaleString('pt-BR') %></td>
           <td><span class="badge badge-pago"><%= p.status %></span></td>
-          <td><%= p.entrega_status || '—' %></td>
-          <td class="right">R$ <%= Number(p.total).toFixed(2) %></td>
-          <td><a href="/pedidos/<%= p.id %>">Ver</a></td>
+          <td><%= (p.entrega_status || 'sem informação').replace('em_transito', 'em trânsito') %></td>
+          <td class="right"><%- include('partials/preco', { valor: p.total }) %></td>
         </tr>
       <% }) %>
     </table>

@@ -1,73 +1,102 @@
-# Marketplace — Segurança de Sistemas (IFSP Caraguatatuba)
+# Marketplace IFSP
 
-Marketplace didático (compra e venda de produtos com entrega) construído para a
-atividade da disciplina de **Segurança de Sistemas**. Implementa boas práticas
-**OWASP** e possui um **modo vulnerável isolável** (por flags no `.env`) para os
-testes de invasão autorizados.
+Trabalho da disciplina de Segurança de Sistemas, do IFSP Caraguatatuba.
 
-> Todos os dados sensíveis (nomes, CPFs, endereços, telefones, cartões) são
-> **fictícios**. Cartões usam números de teste padrão das bandeiras.
+A proposta era construir um marketplace usando só IA e depois testar manualmente
+as vulnerabilidades dele. O sistema tem cadastro, catálogo, carrinho, compra com
+entrega, avaliações, área do vendedor e painel administrativo. Os nomes, CPFs,
+endereços e cartões são todos fictícios.
 
-## Stack
-- **Node.js + Express** (views EJS)
-- **MySQL / MariaDB** (acesso via MySQL Workbench)
-- **nginx** (proxy reverso + HTTPS) e **systemd** na VM
+![Página inicial da loja](docs/telas/catalogo.png)
 
-## Funcionalidades
-- Cadastro e login de usuários (cliente / vendedor / admin)
-- Catálogo, busca, carrinho e **checkout com entrega** (transação atômica)
-- Pagamento com cartão (número cifrado; CVV nunca armazenado)
-- Área do vendedor (cadastro de produtos) e painel admin (usuários + auditoria)
+## Testes
 
-## Recursos de segurança (OWASP)
-| Tema | Implementação |
-|------|---------------|
-| Senhas (A02/A07) | **bcrypt** (hash + salt, custo 12) |
-| Política de senha | mín. 8, maiúscula, número e símbolo |
-| Dados sensíveis (A02) | **AES-256-GCM** em repouso (CPF, telefone, cartão) |
-| SQL Injection (A03) | **queries parametrizadas** (prepared statements) |
-| XSS (A03) | escape de saída nas views |
-| Controle de acesso (A01) | sessão + RBAC + verificação de posse (anti-IDOR) |
-| CSRF | token sincronizado por sessão |
-| Força bruta (A07) | rate limit + bloqueio de conta após 5 tentativas |
-| Cabeçalhos (A05) | Helmet (CSP, HSTS, X-Frame-Options...) |
-| Sessão | cookie httpOnly + secure + sameSite; regeneração no login |
-| Auditoria (A09) | tabela `logs_auditoria` (login, compra, acesso negado) |
-| TLS | HTTPS via nginx |
+O sistema roda de dois jeitos. No modo normal, as proteções estão ativas. No modo
+vulnerável, cada falha é ligada por uma variável `VULN_*` no `.env`. Cada ataque
+foi feito nos dois modos, para comparar o resultado.
 
-## Rodando localmente (desenvolvimento)
+| Teste | Modo vulnerável | Modo normal |
+|---|---|---|
+| SQL Injection no login | entra como administrador sem senha | 401 |
+| SQL Injection na busca | lista e-mails e hashes dos usuários | nenhum resultado |
+| XSS nas avaliações | HTML injetado aparece na página, mas o script é barrado pela CSP | aparece como texto |
+| Pedido de outro cliente (IDOR) | mostra endereço e final do cartão | 403 |
+| Força bruta no login | sem limite por IP, mas a conta ainda bloqueia depois de 5 erros | 429 |
+| Quebra de hash | SHA1 de `123456` quebrado no CrackStation | bcrypt |
+| CPF e cartão no banco | texto puro | cifrados com AES-256-GCM |
+| Mensagens de erro | mostra o erro do SQL e os caminhos do servidor | mensagem genérica |
+
+Entrando como administrador com `' OR '1'='1' -- ` no campo de e-mail:
+
+![Conta do administrador aberta depois do SQL Injection](docs/telas/ataque-sqli-login.png)
+
+Busca com `UNION SELECT`, que traz os e-mails dos usuários no meio dos produtos:
+
+![E-mails dos usuários listados no catálogo](docs/telas/ataque-sqli-busca.png)
+
+Carlos, um cliente comum, vendo o pedido da Maria:
+
+![Pedido da Maria aberto na conta do Carlos](docs/telas/ataque-idor.png)
+
+HTML injetado em uma avaliação:
+
+![Avaliação com HTML injetado](docs/telas/ataque-xss.png)
+
+O passo a passo de cada teste, com payloads, prints e o que ficou sem fazer, está
+em [docs/TESTES.md](docs/TESTES.md).
+
+## Telas
+
+| Produto | Compra |
+|---|---|
+| ![Página de produto](docs/telas/produto.png) | ![Finalização da compra](docs/telas/checkout.png) |
+
+Painel do administrador, com os usuários e os registros de auditoria:
+
+![Painel do administrador](docs/telas/admin.png)
+
+## Como rodar
+
+Precisa de Node.js e MySQL ou MariaDB.
+
 ```bash
 npm install
 cp .env.example .env
-npm run gen:key           # copie as chaves para o .env
-# ajuste NODE_ENV=development e os dados do banco no .env
+npm run gen:key
 sudo mysql < deploy/setup-db.sql
-npm run db:reset          # schema + dados de exemplo
-npm start                 # http://localhost:3000
 ```
 
-## Instalando na VM (produção)
+Copie para o `.env` as duas chaves que o `gen:key` mostrar e troque `NODE_ENV`
+para `development`. Sem isso o login não funciona em `http://localhost`. Depois:
+
 ```bash
-sudo cp -r . /opt/marketplace && cd /opt/marketplace
-sudo bash deploy/instalar-vm.sh IP_DA_VM
+npm run db:reset
+npm start
 ```
-Veja `deploy/ACESSO-BANCO-WORKBENCH.md` para abrir o banco no Workbench.
 
-## Usuários de exemplo (após `npm run db:seed`)
-| E-mail | Senha | Papel |
-|--------|-------|-------|
-| admin@marketplace.local | `Admin@2026` | admin |
-| vendedor@loja.com | `Vendedor@1` | vendedor |
+A loja abre em http://localhost:3000. O `db:reset` apaga o banco e recria os dados
+de exemplo.
+
+| E-mail | Senha | Tipo |
+|---|---|---|
 | maria@email.com | `Cliente@123` | cliente |
 | carlos@email.com | `Cliente@456` | cliente |
+| vendedor@loja.com | `Vendedor@1` | vendedor |
+| admin@marketplace.local | `Admin@2026` | administrador |
 
-## Documentos
-- `docs/SEGURANCA.md` — detalhamento dos controles de segurança
-- `docs/ROTEIRO_AULA.md` — passo a passo da avaliação (26/10)
-- `docs/PENTEST.md` — como ligar o modo vulnerável e reproduzir cada ataque
-- `entrega/` — os 4 PDFs das planilhas de teste
+A tela de login também tem um botão que entra como administrador sem senha. Ele foi
+criado para a apresentação em aula e funciona nos dois modos, então não coloque este
+sistema na internet.
 
-## ⚠ Modo vulnerável
-As flags `VULN_*` do `.env` ativam falhas **propositais e isoladas** para os
-testes autorizados (SQLi, XSS, SHA1, IDOR, etc.). Na entrega padrão, mantenha
-**todas em `false`** (sistema seguro). Detalhes em `docs/PENTEST.md`.
+Para instalar em uma VM com nginx e HTTPS, veja [docs/INSTALACAO_VM.md](docs/INSTALACAO_VM.md).
+Para Windows, [docs/RODAR_WINDOWS.md](docs/RODAR_WINDOWS.md).
+
+## Tecnologias
+
+Node.js, Express, EJS e MySQL/MariaDB. Na VM, nginx e systemd.
+
+## Outros documentos
+
+- [docs/PENTEST.md](docs/PENTEST.md): guia usado para reproduzir os ataques
+- [docs/SEGURANCA.md](docs/SEGURANCA.md): onde está cada proteção no código
+- [entrega/](entrega): planilhas e evidências entregues na disciplina

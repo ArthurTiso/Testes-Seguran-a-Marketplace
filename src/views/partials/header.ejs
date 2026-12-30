@@ -3,40 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= typeof titulo !== 'undefined' ? titulo : 'Marketplace IFSP' %></title>
+  <title><%= typeof titulo !== 'undefined' ? titulo + ' | Marketplace IFSP' : 'Marketplace IFSP' %></title>
   <% if (typeof refresh !== 'undefined' && refresh) { %><meta http-equiv="refresh" content="<%= refresh %>"><% } %>
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
 <% const flags = Object.entries(vuln).filter(([k,v]) => v && k!=='enabled').map(([k])=>k); %>
 <% if (vuln.enabled || flags.length) { %>
-  <div class="banner-vuln">⚠ MODO VULNERÁVEL ATIVO — apenas para testes autorizados — flags: <%= flags.length ? flags.join(', ') : 'banner' %></div>
+  <div class="banner-vuln">Modo vulnerável ligado, somente para testes autorizados. Flags: <%= flags.length ? flags.join(', ') : 'nenhuma' %></div>
 <% } %>
 <header class="topo">
-  <a class="marca" href="/">🛒 Marketplace IFSP</a>
-  <form class="busca-topo" action="/" method="get" role="search">
-    <input name="q" placeholder="Buscar produtos, marcas e muito mais..." value="<%= typeof busca !== 'undefined' ? busca : '' %>" aria-label="Buscar">
-    <button type="submit" aria-label="Buscar">🔎</button>
-  </form>
-  <nav>
-    <a href="/">Produtos</a>
-    <a href="/carrinho">Carrinho</a>
-    <% if (usuario) { %>
-      <a href="/pedidos">Meus pedidos</a>
-      <a href="/conta">Minha conta</a>
-      <% if (usuario.papel === 'vendedor' || usuario.papel === 'admin') { %>
-        <a href="/vendedor/produtos/novo">+ Produto</a>
+  <div class="topo-linha">
+    <a class="marca" href="/">Marketplace IFSP</a>
+    <form class="busca-topo" action="/" method="get" role="search">
+      <input name="q" placeholder="O que você procura?" value="<%= typeof busca !== 'undefined' ? busca : '' %>" aria-label="Buscar produtos">
+      <button>Buscar</button>
+    </form>
+    <div class="conta-topo">
+      <% if (usuario) { %>
+        <a href="/conta"><%= usuario.nome %></a>
+        <form action="/logout" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn-link">Sair</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Entrar</a>
+        <a href="/cadastro">Criar conta</a>
       <% } %>
-      <% if (usuario.papel === 'admin') { %><a href="/admin">Admin</a><a href="/admin/banco">Banco de Dados</a><% } %>
-      <span class="saudacao">Olá, <%= usuario.nome %></span>
-      <form action="/logout" method="post" style="display:inline">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button class="btn-sec" style="padding:.3rem .7rem">Sair</button>
-      </form>
-    <% } else { %>
-      <a href="/login">Entrar</a>
-      <a href="/cadastro">Cadastrar</a>
+      <a href="/carrinho">Carrinho</a>
+    </div>
+  </div>
+</header>
+<div class="menu">
+  <nav aria-label="Principal">
+    <a href="/">Todos</a>
+    <a href="/?q=teclado">Teclados</a>
+    <a href="/?q=mouse">Mouses</a>
+    <a href="/?q=monitor">Monitores</a>
+    <a href="/?q=headset">Headsets</a>
+    <a href="/?q=webcam">Webcams</a>
+    <a href="/?q=ssd">SSDs</a>
+    <% if (usuario) { %>
+      <span class="area">
+        <a href="/pedidos">Meus pedidos</a>
+        <% if (usuario.papel === 'vendedor' || usuario.papel === 'admin') { %>
+          <a href="/vendedor/produtos/novo">Cadastrar produto</a>
+        <% } %>
+        <% if (usuario.papel === 'admin') { %><a href="/admin">Administração</a><a href="/admin/banco">Banco de dados</a><% } %>
+      </span>
     <% } %>
   </nav>
-</header>
-<div class="container">
+</div>
+<main class="container">

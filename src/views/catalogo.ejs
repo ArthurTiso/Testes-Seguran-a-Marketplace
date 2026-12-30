@@ -1,16 +1,7 @@
 <%- include('partials/header', { titulo: 'Produtos', busca: busca }) %>
-
-<section class="promo">
-  <div>
-    <h1>Ofertas em Tecnologia 🚀</h1>
-    <p>Frete grátis em milhares de produtos · Compra segura · Entrega rápida</p>
-  </div>
-  <span class="selo">★ Loja oficial IFSP</span>
-</section>
-
-<div style="display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.8rem">
-  <h2 style="margin:0"><%= busca ? 'Resultados para "' + busca + '"' : 'Produtos em destaque' %></h2>
-  <span class="small"><%= produtos.length %> produto(s)</span>
+<div class="titulo-lista">
+  <h1><%= busca ? 'Resultados para "' + busca + '"' : 'Produtos' %></h1>
+  <span class="small"><%= produtos.length %> <%= produtos.length === 1 ? 'produto' : 'produtos' %></span>
 </div>
 
 <% if (typeof debugSql !== 'undefined' && debugSql) { %>
@@ -18,7 +9,7 @@
 <% } %>
 
 <% if (!produtos.length) { %>
-  <div class="card"><p>Nenhum produto encontrado.</p></div>
+  <p>Nenhum produto encontrado. <a href="/">Ver todos</a></p>
 <% } else { %>
   <div class="market-grid">
     <% produtos.forEach(p => { %>
@@ -26,18 +17,36 @@
         <a class="prod-thumb" href="/produto/<%= p.id %>"><%- include('partials/thumb', { nome: p.nome }) %></a>
         <div class="prod-info">
           <a class="prod-title" href="/produto/<%= p.id %>"><%- escapeHtml(p.nome) %></a>
-          <div class="stars">★★★★<span class="dim">★</span> <span>(<%= 20 + (p.id * 37) % 480 %>)</span></div>
-          <div class="price-lg">R$ <%= Number(p.preco).toFixed(2).replace('.', ',') %></div>
-          <% if (Number(p.preco) >= 100) { %><div class="tag-frete">Frete grátis</div><% } else { %><div class="tag-frete">Chega rápido</div><% } %>
-          <div class="prod-estoque"><%= p.estoque > 0 ? p.estoque + ' em estoque' : 'Indisponível' %></div>
+          <div class="preco"><%- include('partials/preco', { valor: p.preco }) %></div>
+          <div class="small"><%= p.estoque > 0 ? p.estoque + ' em estoque' : 'Sem estoque' %></div>
           <form action="/carrinho/adicionar" method="post">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <input type="hidden" name="produtoId" value="<%= p.id %>">
-            <button type="submit" class="btn-add">Adicionar ao carrinho</button>
+            <button type="submit" class="btn-add btn-sec">Adicionar ao carrinho</button>
           </form>
         </div>
       </div>
     <% }) %>
   </div>
+<% } %>
+<% if (!busca) { %>
+<section class="sobre" id="sobre">
+  <div>
+    <h2>Sobre o projeto</h2>
+    <p>Este marketplace foi feito só com IA, para a disciplina de Segurança de Sistemas do IFSP Caraguatatuba. A proposta era construir a loja assim e depois atacá-la manualmente, com as proteções ligadas e desligadas.</p>
+    <p><a href="https://github.com/ArthurTiso/Testes-Seguran-a-Marketplace/blob/main/docs/TESTES.md">Ver como cada teste foi feito</a></p>
+  </div>
+  <div class="rolagem">
+    <table>
+      <tr><th>Teste</th><th>Sem proteção</th><th>Com proteção</th></tr>
+      <tr><td>SQL Injection no login</td><td>entra como administrador</td><td>recusado</td></tr>
+      <tr><td>SQL Injection na busca</td><td>expõe e-mails e hashes</td><td>nada encontrado</td></tr>
+      <tr><td>XSS nas avaliações</td><td>injeta HTML, script barrado</td><td>vira texto</td></tr>
+      <tr><td>Pedido de outro cliente</td><td>mostra endereço e final do cartão</td><td>acesso negado</td></tr>
+      <tr><td>Força bruta no login</td><td>só a conta bloqueia</td><td>limite por IP e bloqueio</td></tr>
+      <tr><td>Dados no banco</td><td>SHA1 e texto puro</td><td>bcrypt e AES-256</td></tr>
+    </table>
+  </div>
+</section>
 <% } %>
 <%- include('partials/footer') %>

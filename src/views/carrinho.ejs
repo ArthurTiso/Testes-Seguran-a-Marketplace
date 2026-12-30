@@ -1,34 +1,34 @@
 <%- include('partials/header', { titulo: 'Carrinho' }) %>
-<h2>Seu carrinho</h2>
+<h1>Carrinho</h1>
 <% if (!itens.length) { %>
-  <p>Carrinho vazio. <a href="/">Ver produtos</a></p>
+  <p>Seu carrinho está vazio. <a href="/">Ver produtos</a></p>
 <% } else { %>
-  <div class="card">
+  <div class="rolagem">
     <table>
-      <tr><th>Produto</th><th>Qtd</th><th class="right">Subtotal</th><th></th></tr>
+      <tr><th>Produto</th><th>Quantidade</th><th class="right">Subtotal</th><th></th></tr>
       <% itens.forEach(i => { %>
         <tr>
-          <td><%- escapeHtml(i.produto.nome) %></td>
+          <td><a href="/produto/<%= i.produto.id %>"><%- escapeHtml(i.produto.nome) %></a></td>
           <td><%= i.qtd %></td>
-          <td class="right">R$ <%= i.subtotal.toFixed(2) %></td>
-          <td>
+          <td class="right"><%- include('partials/preco', { valor: i.subtotal }) %></td>
+          <td class="right">
             <form action="/carrinho/remover" method="post">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="produtoId" value="<%= i.produto.id %>">
-              <button class="btn-perigo" style="padding:.3rem .6rem">Remover</button>
+              <button class="btn-link">Remover</button>
             </form>
           </td>
         </tr>
       <% }) %>
-      <tr><th colspan="2">Total</th><th class="right">R$ <%= total.toFixed(2) %></th><th></th></tr>
+      <tr class="total"><th colspan="2">Total</th><th class="right"><%- include('partials/preco', { valor: total }) %></th><th></th></tr>
     </table>
-    <div style="margin-top:1rem">
-      <% if (usuario) { %>
-        <a class="btn" href="/checkout">Finalizar compra</a>
-      <% } else { %>
-        <a class="btn" href="/login?next=/checkout">Entre para finalizar</a>
-      <% } %>
-    </div>
   </div>
+  <p class="right acoes">
+    <% if (usuario) { %>
+      <a class="btn" href="/checkout">Finalizar compra</a>
+    <% } else { %>
+      <a class="btn" href="/login?next=/checkout">Entrar para finalizar</a>
+    <% } %>
+  </p>
 <% } %>
 <%- include('partials/footer') %>
